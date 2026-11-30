@@ -340,4 +340,23 @@ class PresencaTest extends TestCase
             "horario" => "N",
         ]);
     }
+
+    public function test_aluno_logado_ve_sair_e_nao_entrar_nas_telas_de_presenca(): void
+    {
+        // As telas de resultado do QR Code mostravam "Entrar" no cabeçalho mesmo com o aluno logado
+        $aluno = AlunoModel::create([
+            'ra' => '654321',
+            'cpf' => '11122233344',
+            'nome' => 'Aluno Cabeçalho',
+            'email' => 'cabecalho@teste.com',
+            'password' => Hash::make('12345678'),
+            'role' => 'aluno',
+        ]);
+
+        $this->actingAs($aluno, 'alunos')
+            ->get('/presenca/confirmar/codigo-invalido')
+            ->assertOk()
+            ->assertSee('aria-label="Sair do sistema"', false)
+            ->assertDontSee('pal-nav-btn-solid">Entrar', false);
+    }
 }

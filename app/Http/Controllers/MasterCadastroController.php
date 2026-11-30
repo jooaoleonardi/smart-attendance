@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +60,7 @@ class MasterCadastroController extends BaseController
             ]);
         });
 
+        $this->registrarCadastro('aluno', $user->id);
         $emailEntregue = $this->enviarPrimeiroAcesso($user, $token, route('login.aluno.form'), 'aluno');
 
         return response()->json($this->respostaCadastro("Aluno {$user->nome} cadastrado.", $emailEntregue, $token));
@@ -115,6 +118,7 @@ class MasterCadastroController extends BaseController
             ]);
         });
 
+        $this->registrarCadastro('professor', $user->id);
         $emailEntregue = $this->enviarPrimeiroAcesso($user, $token, route('login.professor.form'), 'professor');
 
         return response()->json($this->respostaCadastro("Professor {$user->nome} cadastrado.", $emailEntregue, $token));
@@ -154,6 +158,8 @@ class MasterCadastroController extends BaseController
             'carga_horaria' => $request->carga_horaria,
             'total_aulas'   => $request->total_aulas,
         ]);
+
+        $this->registrarCadastro('materia', $materia->id);
 
         return response()->json([
             'success' => true,
@@ -202,5 +208,15 @@ class MasterCadastroController extends BaseController
             'token_provisorio' => $token,
             'proximo_passo' => 'Para participar das aulas, matricule em Matérias → Gerenciar turma.',
         ];
+    }
+
+    /** Trilha de auditoria: quem cadastrou o quê (só ids, sem dados pessoais no log). */
+    private function registrarCadastro(string $tipo, int $id): void
+    {
+        Log::info('Cadastro criado pelo Master', [
+            'master_id' => Auth::guard('masters')->id(),
+            'tipo'      => $tipo,
+            'id'        => $id,
+        ]);
     }
 }

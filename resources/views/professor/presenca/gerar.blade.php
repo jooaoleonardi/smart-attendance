@@ -149,7 +149,7 @@
         <div id="qrcode-projecao" class="bg-white rounded" style="padding:clamp(12px,2vw,28px);"></div>
         <p class="text-center" style="color:#d4d4d4; font-size:clamp(1rem,2vw,1.5rem); margin:0;">
             Aponte a câmera do celular para o QR Code ·
-            <strong style="color:#4ade80;"><span id="contador-projecao">0</span> presentes</strong> ·
+            <strong style="color:#4ade80;"><span id="contador-projecao">0</span> <span id="rotulo-projecao">presentes</span></strong> ·
             válido por <span id="timer-projecao" class="tabular-nums">--:--:--</span>
         </p>
     </div>
@@ -286,6 +286,7 @@
         const contador = document.getElementById('contador-alunos');
         const contadorRotulo = document.getElementById('contador-rotulo');
         const contadorProjecao = document.getElementById('contador-projecao');
+        const rotuloProjecao = document.getElementById('rotulo-projecao');
         const emptyState = document.getElementById('empty-state');
         const checkUrl = @json(route('professor.presenca.check', $codigo_aula));
 
@@ -343,6 +344,7 @@
                 emptyState.style.display = data.length ? 'none' : 'flex';
                 contador.textContent = contadorProjecao.textContent = data.length;
                 contadorRotulo.textContent = data.length === 1 ? 'aluno' : 'alunos';
+                rotuloProjecao.textContent = data.length === 1 ? 'presente' : 'presentes';
             } catch (erro) {
                 console.error('Erro ao buscar presenças:', erro);
             }

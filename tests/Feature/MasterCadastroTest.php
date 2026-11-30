@@ -366,4 +366,18 @@ class MasterCadastroTest extends TestCase
         $materia = \App\Models\Materia::where('nome', 'Estruturas de Dados')->first();
         $response->assertOk()->assertJson(['turma_url' => route('master.turma', $materia)]);
     }
+
+    public function test_cadastro_de_materia_fica_na_trilha_de_auditoria(): void
+    {
+        \Illuminate\Support\Facades\Log::spy();
+
+        $this->postJson('/dashboard/master/cadastrar/materia', [
+            'nome' => 'Auditoria Aplicada', 'sala' => '202', 'carga_horaria' => 60, 'total_aulas' => 30,
+        ])->assertOk();
+
+        $materia = \App\Models\Materia::where('nome', 'Auditoria Aplicada')->firstOrFail();
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('info')
+            ->with('Cadastro criado pelo Master', \Mockery::on(fn ($c) => $c['tipo'] === 'materia' && $c['id'] === $materia->id && $c['master_id'] !== null))
+            ->once();
+    }
 }

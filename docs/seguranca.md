@@ -146,6 +146,10 @@ O formulário público de check-in tem um campo oculto, `hp_field`, que pessoas 
 - Planilhas: só nome e RA (nunca CPF ou e-mail); todo texto é gravado como texto, e valores que começam com `=`, `+`, `-` ou `@` recebem um apóstrofo, para nenhum nome virar fórmula no Excel. O resumo do professor se limita às matérias que ele leciona hoje, e um filtro de matéria alheia recebe 403.
 - E-mail de teste: o texto devolvido pelo servidor SMTP nunca é exibido nem gravado (pode conter credenciais ou endereços). A tela mostra só o código SMTP (ex.: 535) e uma dica do que conferir; o log guarda só a classe da exceção.
 
+## Trilha de auditoria do Master
+
+As ações do Master ficam no log da aplicação, só com ids (sem nome, e-mail, CPF ou RA): cadastro de aluno, professor ou matéria (`Cadastro criado pelo Master`), edição e exclusão (`Cadastro editado pelo Master`, `Cadastro excluído (soft delete) pelo Master`) e decisão sobre pedido de acesso (`Pedido de acesso aprovado/rejeitado pelo Master`). Correções de presença feitas pelo professor ficam na tabela `presenca_ajustes`.
+
 ## Exclusão lógica
 
 Alunos, professores, administradores e matérias usam *soft delete*: o registro é marcado como excluído e o histórico de presenças é preservado.

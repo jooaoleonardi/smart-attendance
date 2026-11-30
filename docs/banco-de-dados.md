@@ -147,6 +147,7 @@ erDiagram
 - **Exclusão em cascata**: apagar de fato um aluno, professor ou matéria remove as matrículas, os vínculos e as presenças ligadas a ele. Como os três usam *soft delete*, o uso normal só marca o registro como excluído e preserva o histórico.
 - **Unicidade de dados criptografados**: como o texto cifrado muda a cada gravação, a unicidade de e-mail, CPF e RA é garantida pelos índices únicos nas colunas `*_search`.
 - **Quem aprovou um pedido**: se o administrador for removido, `solicitacoes_acesso.aprovado_por` fica vazio, sem apagar o pedido.
+- **Índices nas chaves estrangeiras**: toda chave estrangeira tem índice (migration `2026_11_30_000001_add_indices_chaves_estrangeiras`, que atende ao aviso `unindexed_foreign_keys` do Supabase). A migration só cria o índice que ainda não existe.
 
 ## Dados de demonstração
 

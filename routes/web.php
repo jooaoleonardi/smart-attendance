@@ -36,6 +36,10 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('login_form');
 })->name('logout');
 
+// Saúde da aplicação: texto simples, sem a página padrão do Laravel (que carregava fonte e script
+// externos bloqueados pela CSP). Mesma rota que a Vercel/monitoramento usaria.
+Route::get('/up', fn () => response('OK', 200, ['Content-Type' => 'text/plain; charset=UTF-8']))->name('saude');
+
 Route::post('/force-logout-beacon', function (Request $request) {
     Auth::guard('professores')->logout();
     Auth::guard('alunos')->logout();

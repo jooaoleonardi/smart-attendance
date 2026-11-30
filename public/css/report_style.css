@@ -141,6 +141,35 @@ tbody tr:hover {
     background: #2980b9;
 }
 
+.status-box {
+    background: #e8f5e9;
+    border-left: 4px solid #2e7d32;
+    padding: 15px 18px;
+    margin: 0 0 25px;
+    border-radius: 3px;
+}
+
+.status-box h4 {
+    color: #1b5e20;
+    margin: 0 0 8px;
+}
+
+.status-box ul {
+    margin: 8px 0 8px 20px;
+}
+
+.status-box li {
+    margin-bottom: 4px;
+}
+
+/* No celular, as tabelas largas rolam dentro do próprio bloco em vez de alargar a página */
+@media (max-width: 768px) {
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
 .summary-box {
     background: #ecf0f1;
     padding: 20px;

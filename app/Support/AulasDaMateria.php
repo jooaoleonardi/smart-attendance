@@ -81,7 +81,9 @@ class AulasDaMateria
             ->orderByDesc(DB::raw('MIN(data_aula)'))
             ->get();
 
-        $porMateria = array_fill_keys($ids->all(), collect());
+        // Uma coleção para cada matéria: array_fill_keys(..., collect()) repetiria o mesmo objeto
+        // em todas as chaves, e cada falta apareceria em todas as matérias.
+        $porMateria = $ids->mapWithKeys(fn ($id) => [$id => collect()])->all();
         foreach ($aulas as $aula) {
             if (! isset($presentes[$aula->materia_id . '|' . $aula->codigo_aula])) {
                 $porMateria[(int) $aula->materia_id]->push(self::normalizar($aula));
