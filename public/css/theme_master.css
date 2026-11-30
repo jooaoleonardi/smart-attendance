@@ -14,8 +14,8 @@
 /* Light Mode Card Reveal Animation */
 @keyframes pal-filter-reveal {
     from {
-        background: #111;
-        border-color: rgba(255,255,255,0.07);
+        background: #ececf0;
+        border-color: rgba(0,0,0,0.06);
     }
     to {
         background: #ffffff;
@@ -25,15 +25,15 @@
 }
 
 @keyframes pal-filter-text-reveal {
-    from { color: rgba(255,255,255,0.8); }
+    from { color: #111; }
     to   { color: #111; }
 }
 
 @keyframes pal-filter-input-reveal {
     from {
-        background: rgba(255,255,255,0.05);
-        color: white;
-        border-color: rgba(255,255,255,0.1);
+        background: #f1f1f4;
+        color: #1e293b;
+        border-color: rgba(0,0,0,0.1);
     }
     to {
         background: #f8fafc;

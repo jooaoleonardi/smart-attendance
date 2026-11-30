@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -198,6 +199,13 @@ class SolicitacaoAcessoController extends BaseController
         $masterId = Auth::guard('masters')->id();
         $solicitacao->update(['status' => 'aprovado', 'aprovado_por' => $masterId]);
 
+        Log::info('Pedido de acesso aprovado pelo Master', [
+            'master_id'      => $masterId,
+            'solicitacao_id' => $solicitacao->id,
+            'tipo'           => $solicitacao->tipo,
+            'usuario_id'     => $user->id,
+        ]);
+
         try {
             Mail::to($user->email)->send(new PrimeiroAcessoMail(
                 nomeUsuario: $user->nome,
@@ -228,6 +236,12 @@ class SolicitacaoAcessoController extends BaseController
             'status'           => 'rejeitado',
             'motivo_rejeicao'  => $request->input('motivo'),
             'aprovado_por'     => $masterId,
+        ]);
+
+        Log::info('Pedido de acesso rejeitado pelo Master', [
+            'master_id'      => $masterId,
+            'solicitacao_id' => $solicitacao->id,
+            'tipo'           => $solicitacao->tipo,
         ]);
 
         return redirect()->back()->with('success', 'Solicitação rejeitada.');

@@ -5,6 +5,8 @@ Mudanças relevantes do Smart Attendance, da mais recente para a mais antiga. O 
 ## Não lançado
 
 ### Adicionado
+- **Trilha de auditoria do Master completa:** cadastro de aluno, professor e matéria e aprovação/rejeição de pedidos de acesso passam a ir para o log (só ids), junto com edição e exclusão.
+- **Índices nas chaves estrangeiras** (migration `2026_11_30_000001_add_indices_chaves_estrangeiras`), atendendo ao aviso de desempenho do Supabase. Em produção: `php artisan migrate --force`.
 - **Aviso de baixa frequência por e-mail** (issue #10): quando uma matéria entra em *Atenção* por faltas ou frequência, o aluno recebe um e-mail com a mesma explicação do painel. Verificação diária pelo cron da Vercel (`/cron/avisos-frequencia`, 19h em Brasília) ou por `php artisan frequencia:avisar`; no máximo um aviso por matéria a cada 7 dias (tabela `avisos_frequencia`).
 - **Justificativa de faltas:** o aluno escolhe a aula, explica o motivo e anexa atestado (PDF/JPG/PNG até 4 MB; em produção, guardado no próprio banco com `JUSTIFICATIVAS_DISK=banco`). O professor aprova (a falta é abonada) ou recusa, e o aluno recebe e-mail.
 - **Correção de presença:** tela "Chamadas" do professor para marcar/desmarcar presença numa aula já feita, com motivo obrigatório e histórico (`presenca_ajustes`). Coluna `presencas.origem` (`qr`, `correcao`, `justificativa`).
@@ -15,6 +17,16 @@ Mudanças relevantes do Smart Attendance, da mais recente para a mais antiga. O 
 - **E-mail institucional:** exemplos de SMTP (Microsoft 365, Google Workspace, servidor próprio) no `.env.example` e botão "Enviar e-mail de teste" no Master.
 
 ### Corrigido (deste pacote)
+- **Lista de faltas da tela "Justificar faltas" misturava as matérias:** cada matéria mostrava as faltas de todas as outras (a mesma coleção era compartilhada entre as matérias em `AulasDaMateria::faltasDoAlunoPorMateria`). O envio já era recusado pelo servidor ("Não há falta nesta aula para justificar."), mas a lista confundia o aluno. Agora cada matéria lista só as próprias faltas.
+- **QR Code da chamada no tema claro:** a moldura do QR ficava preta e a câmera tinha dificuldade para ler o código. A moldura agora é sempre branca.
+- **Tema claro:** o cartão da tela "Presença confirmada" e o de "Presença já registrada" ficavam com texto escuro sobre fundo escuro; no modo projeção, o nome da matéria e o botão de sair ficavam invisíveis. O modo projeção agora é sempre escuro, como convém a um projetor.
+- **Modo projeção:** "1 presentes" virou "1 presente".
+- **Tema claro, animação de entrada dos cartões:** os cartões começavam pretos e títulos, números e botões ficavam invisíveis por até 3 segundos (painéis do professor e do Master, Cadastrar e demonstrações). A animação agora parte de um cinza claro, com o texto sempre legível.
+- **Tema claro:** o "Smart Attendance" do rodapé, o "↓ Como funciona" da página inicial, o cronômetro da sessão e os botões em tom pastel do Cadastrar (roxo, verde e âmbar) ficavam sem contraste. No tema escuro, o rodapé também ficou mais legível.
+- **Cabeçalho das telas de presença:** com o aluno logado, mostrava "Entrar"; agora mostra "Sair".
+- **`/up`:** a página de saúde padrão do Laravel carregava fonte e script externos bloqueados pela CSP; agora responde `OK` em texto simples.
+- **Relatório de testes de segurança do Master** (`/dashboard/master/relatorio-seguranca`): o documento de agosto anunciava 5 vulnerabilidades críticas já tratadas; ganhou um quadro com a situação atual de cada uma, e a tabela não sai mais da tela no celular.
+- **Dependências:** Symfony atualizado (http-kernel 7.4.25, mailer 7.4.24, routing 7.4.24 e outros) para as CVE-2026-133743, 133746, 133751, 133754 e 133755, publicadas em 25/11/2026. `composer audit` volta a ficar sem avisos.
 - **Layout no celular:** a barra de baixo do professor e do Master sobrepunha os nomes dos itens; agora rola para o lado, com nomes curtos e o item atual em destaque. Tabelas largas (notas da turma, chamada, alunos, professores, matérias, Central de Presenças, relatórios, justificativas) viram cartões, então os botões Editar e Salvar não ficam mais fora da tela. A busca de alunos, professores e matérias do Master aparecia só no computador e agora aparece também no celular. Corrigidos ainda o selo "Ativo" por cima do nome da matéria, os botões de Relatórios espremidos no topo, o formulário de rejeitar solicitação saindo do card e o cronômetro da sessão cobrindo o conteúdo ao rolar.
 - **Exportar planilha da Central de Presenças ignorava os filtros da tela:** os filtros rodam por JavaScript e o link era fixo, então a planilha vinha com todas as presenças. O link agora acompanha os filtros, e a busca da tela e a exportação usam a mesma regra (matéria pelo nome ou pela sala; aluno também pelo e-mail).
 - **Erro 500 com muitos acessos simultâneos:** no pooler do Supabase em modo sessão, o 16º acesso ao mesmo tempo falhava (`EMAXCONNSESSION`; 25 de 40 requisições simultâneas deram 500 no teste de carga de 22/11/2026). Suporte ao modo transação (`DB_PORT=6543` com `DB_EMULATE_PREPARES=true`).

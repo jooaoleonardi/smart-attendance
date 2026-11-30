@@ -17,6 +17,19 @@
             </div>
         </div>
 
+        <div class="status-box" role="note">
+            <h4>Relatório histórico (agosto de 2026): as 5 falhas abaixo já foram corrigidas</h4>
+            <p>Este documento registra os testes da versão 2.0 e foi mantido como histórico. Situação atual de cada item:</p>
+            <ul>
+                <li><strong>Rate limiting no login:</strong> corrigido. Limite de tentativas por login e por IP.</li>
+                <li><strong>Timeout de sessão:</strong> corrigido. A sessão expira sozinha, com cronômetro e aviso na tela.</li>
+                <li><strong>Logs de auditoria do Master:</strong> corrigido. Cadastros, edições, exclusões e decisões sobre pedidos de acesso ficam no log, só com ids; correções de presença ficam na tabela de ajustes.</li>
+                <li><strong>QR Code sem assinatura:</strong> corrigido. Token assinado (HMAC-SHA256) que muda a cada 30 segundos.</li>
+                <li><strong>Validação de origem das requisições:</strong> corrigido. Token CSRF em todos os formulários e lista de hosts confiáveis.</li>
+            </ul>
+            <p>O registro atualizado das falhas fica em <code>docs/falhas-de-seguranca.md</code>.</p>
+        </div>
+
         <div class="section">
             <h2>1. Resumo Executivo</h2>
             <div class="summary-box">

@@ -52,4 +52,39 @@ class AulasDaMateriaTest extends TestCase
         $this->assertNull(AulasDaMateria::aula($materia->id, $codigo));
         $this->assertNotNull(AulasDaMateria::aula($outra->id, $codigo));
     }
+
+    public function test_faltas_por_materia_nao_misturam_aulas_de_outra_materia(): void
+    {
+        // Com uma única coleção compartilhada entre as matérias, a falta de uma aparecia em todas
+        [$profA, $materiaA] = $this->professorComMateria();
+        [$profB, $materiaB] = $this->professorComMateria();
+        $aluno = $this->alunoMatriculado($materiaA);
+        \Illuminate\Support\Facades\DB::table('aluno_materia')->insert(['aluno_id' => $aluno->id, 'materia_id' => $materiaB->id]);
+        $colegaA = $this->alunoMatriculado($materiaA);
+        $colegaB = $this->alunoMatriculado($materiaB);
+        $aulaA = $this->registrarAula($materiaA, $profA, [$colegaA], '2026-11-03');
+        $aulaB = $this->registrarAula($materiaB, $profB, [$colegaB], '2026-11-04');
+
+        $faltas = AulasDaMateria::faltasDoAlunoPorMateria($aluno->id, [$materiaA->id, $materiaB->id]);
+
+        $this->assertSame([$aulaA], $faltas[$materiaA->id]->pluck('codigo_aula')->all());
+        $this->assertSame([$aulaB], $faltas[$materiaB->id]->pluck('codigo_aula')->all());
+    }
+
+    public function test_tela_de_justificativas_lista_cada_falta_so_na_sua_materia(): void
+    {
+        [$profA, $materiaA] = $this->professorComMateria();
+        [$profB, $materiaB] = $this->professorComMateria();
+        $aluno = $this->alunoMatriculado($materiaA);
+        \Illuminate\Support\Facades\DB::table('aluno_materia')->insert(['aluno_id' => $aluno->id, 'materia_id' => $materiaB->id]);
+        $aulaA = $this->registrarAula($materiaA, $profA, [$this->alunoMatriculado($materiaA)], '2026-11-03');
+        $aulaB = $this->registrarAula($materiaB, $profB, [$this->alunoMatriculado($materiaB)], '2026-11-04');
+
+        $this->actingAs($aluno, 'alunos')->get('/aluno/justificativas')
+            ->assertOk()
+            ->assertSee('value="' . $aulaA . '" data-materia="' . $materiaA->id . '"', false)
+            ->assertSee('value="' . $aulaB . '" data-materia="' . $materiaB->id . '"', false)
+            ->assertDontSee('value="' . $aulaA . '" data-materia="' . $materiaB->id . '"', false)
+            ->assertDontSee('value="' . $aulaB . '" data-materia="' . $materiaA->id . '"', false);
+    }
 }

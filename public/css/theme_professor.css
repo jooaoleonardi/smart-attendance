@@ -111,8 +111,8 @@ html.light-mode .pal-subtitle  { color: #555 !important; }
 /* Muted cards: dark by default, reveal to white after 3s in light mode */
 @keyframes pal-card-reveal {
     from {
-        background: #111;
-        border-color: rgba(255,255,255,0.07);
+        background: #ececf0;
+        border-color: rgba(0,0,0,0.06);
     }
     to {
         background: #ffffff;
@@ -120,19 +120,19 @@ html.light-mode .pal-subtitle  { color: #555 !important; }
     }
 }
 @keyframes pal-card-text-reveal {
-    from { color: #efefef; }
+    from { color: #111; }
     to   { color: #111; }
 }
 @keyframes pal-card-sub-reveal {
-    from { color: #bbb; }
+    from { color: #555; }
     to   { color: #555; }
 }
 @keyframes pal-card-svg-reveal {
-    from { stroke: #888; }
+    from { stroke: #666; }
     to   { stroke: #666; }
 }
 @keyframes pal-card-ghost-reveal {
-    from { color: rgba(255,255,255,0.5); border-color: rgba(255,255,255,0.1); }
+    from { color: #555; border-color: rgba(0,0,0,0.15); }
     to   { color: #555; border-color: rgba(0,0,0,0.15); }
 }
 

@@ -123,4 +123,30 @@ class SolicitacaoAcessoTest extends TestCase
         $this->assertSame('aprovado', $solicitacao->fresh()->status);
         $this->assertSame(1, AlunoModel::count());
     }
+
+    public function test_aprovar_e_rejeitar_pedido_ficam_na_trilha_de_auditoria(): void
+    {
+        Mail::fake();
+        \Illuminate\Support\Facades\Log::spy();
+        $this->post('/solicitar-acesso/aluno', $this->dadosAluno());
+        $aprovado = SolicitacaoAcesso::first();
+        $master = UsuarioMaster::factory()->create();
+        $this->actingAs($master, 'masters');
+
+        $this->post("/dashboard/master/solicitacoes/{$aprovado->id}/aprovar")->assertSessionHas('success');
+
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('info')
+            ->with('Pedido de acesso aprovado pelo Master', \Mockery::on(fn ($c) => $c['master_id'] === $master->id && $c['solicitacao_id'] === $aprovado->id && ! isset($c['email'])))
+            ->once();
+
+        $dados = $this->dadosAluno();
+        $dados['email'] = 'outra.pessoa@example.com'; $dados['cpf'] = '52998224725'; $dados['ra'] = '777888999';
+        $this->post('/solicitar-acesso/aluno', $dados);
+        $rejeitado = SolicitacaoAcesso::where('status', 'pendente')->first();
+        $this->post("/dashboard/master/solicitacoes/{$rejeitado->id}/rejeitar", ['motivo' => 'Dados incompletos']);
+
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('info')
+            ->with('Pedido de acesso rejeitado pelo Master', \Mockery::on(fn ($c) => $c['solicitacao_id'] === $rejeitado->id))
+            ->once();
+    }
 }

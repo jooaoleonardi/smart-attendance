@@ -48,7 +48,7 @@
         <div class="pal-nav-actions">
             @yield('nav-left')
 
-            @if((auth('professores')->check() || auth('alunos')->check() || auth('masters')->check()) && request()->routeIs('aluno.*', 'professor.*', 'master.*', 'dashboard.*', 'home'))
+            @if((auth('professores')->check() || auth('alunos')->check() || auth('masters')->check()) && request()->routeIs('aluno.*', 'professor.*', 'master.*', 'dashboard.*', 'home', 'presenca.*', 'dois-fatores.configurar'))
                 @yield('nav-user')
                 <form action="{{ route('logout') }}" method="POST" style="margin:0">
                     @csrf
